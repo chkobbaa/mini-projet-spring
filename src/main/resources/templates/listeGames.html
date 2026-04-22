@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>Liste des Games</title>
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/4.3.1/css/bootstrap.min.css}"/>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{template :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white font-weight-bold bg-dark text-white">
+            <h4 class="mb-0"> Liste des Games</h4>
+        </div>
+        <div class="card-body">
+
+            <a class="btn btn-success mb-3"
+               th:href="@{/showCreate}"
+               sec:authorize="hasRole('ADMIN')">
+                Ajouter un Game
+            </a>
+
+            <table class="table table-hover table-bordered bg-white table-bordered table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Prix (DT)</th>
+                        <th>Genre</th>
+                        <th sec:authorize="hasRole('ADMIN')">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="i : ${games.content}">
+                        <td th:text="${i.idGame}"></td>
+                        <td th:text="${i.nomGame}"></td>
+                        <td th:text="${i.prixGame}"></td>
+                        <td th:text="${i.genre != null ? i.genre.nomGenre : 'Pas de Genre'}"></td>
+                        <td sec:authorize="hasRole('ADMIN')">
+                            <a class="btn btn-warning btn-sm"
+                               th:href="@{/modifierGame(id=${i.idGame},page=${currentPage},size=${size})}">
+                                 Modifier
+                            </a>
+                            <a class="btn btn-warning btn-sm ml-1"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet game ?')"
+                               th:href="@{/supprimerGame(id=${i.idGame},page=${currentPage},size=${size})}">
+                                 Supprimer
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${games.content.empty}">
+                        <td colspan="5" class="text-center text-muted">
+                            Aucun game trouvé.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <ul class="nav nav-pills" th:if="${games.totalPages > 1}">
+                <li th:each="page, status : ${pages}" class="mr-1">
+                    <a th:class="${status.index == currentPage ? 'btn btn-success' : 'btn btn-secondary'}"
+                       th:href="@{/ListeGames(page=${status.index},size=${size})}"
+                       th:text="${status.index + 1}">
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.5.1/jquery.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.3.1/js/bootstrap.min.js}"></script>
+</body>
+</html>

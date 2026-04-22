@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>Ajouter un Game</title>
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/4.3.1/css/bootstrap.min.css}"/>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{template :: navbar}"></div>
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white font-weight-bold bg-dark text-white">
+            <h5 class="mb-0"> Ajouter un Game</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/saveGame}" method="post"
+                  th:object="${game}">
+
+                <input type="hidden" th:field="*{idGame}"/>
+                <input type="hidden" name="page" th:value="${page != null ? page : 0}"/>
+                <input type="hidden" name="size" th:value="${size != null ? size : 5}"/>
+
+                <div class="form-group">
+                    <label class="font-weight-bold">Nom de l'game</label>
+                    <input type="text" class="form-control"
+                           th:field="*{nomGame}"
+                           placeholder="Ex: God of War, FIFA 24..."/>
+                    <span th:if="${#fields.hasErrors('nomGame')}"
+                          th:errors="*{nomGame}"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="font-weight-bold">Prix (DT)</label>
+                    <input type="number" step="any" class="form-control"
+                           th:field="*{prixGame}"
+                           placeholder="Ex: 1200"/>
+                    <span th:if="${#fields.hasErrors('prixGame')}"
+                          th:errors="*{prixGame}"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="font-weight-bold">Genre</label>
+                    <select name="genreId" class="form-control">
+                        <option value="">-- Choisir un genre --</option>
+                        <option th:each="g : ${genres}"
+                                th:value="${g.idGenre}"
+                                th:text="${g.nomGenre}">
+                        </option>
+                    </select>
+                </div>
+
+                <input type="hidden" name="mode" value="new"/>
+
+                <button type="submit" class="btn btn-success">✔ Ajouter</button>
+                <a th:href="@{/ListeGames}" class="btn btn-secondary ml-2">✖ Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.5.1/jquery.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.3.1/js/bootstrap.min.js}"></script>
+</body>
+</html>
