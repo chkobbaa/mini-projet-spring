@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="utf-8">
+    <title>Formulaire Game</title>
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/4.3.1/css/bootstrap.min.css}"/>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{template :: navbar}"></div>
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white font-weight-bold bg-dark text-white"
+             th:if="${mode == 'new'}">
+            <h5 class="mb-0"> Ajouter un Game</h5>
+        </div>
+        <div class="card-header bg-primary text-white font-weight-bold bg-warning"
+             th:if="${mode == 'edit'}">
+            <h5 class="mb-0"> Modifier un Game</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form th:action="@{/saveGame}" method="post"
+                  th:object="${game}">
+
+                <input type="hidden" th:field="*{idGame}"/>
+                <input type="hidden" name="page"
+                       th:value="${page != null ? page : 0}"/>
+                <input type="hidden" name="size"
+                       th:value="${size != null ? size : 5}"/>
+
+                <div class="form-group">
+                    <label class="control-label font-weight-bold">
+                        Nom de l'Game :
+                    </label>
+                    <input type="text" th:field="*{nomGame}"
+                           class="form-control"
+                           placeholder="Ex: God of War, FIFA 24..."/>
+                    <span th:if="${#fields.hasErrors('nomGame')}"
+                          th:errors="*{nomGame}"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label font-weight-bold">
+                        Prix de l'Game (DT) :
+                    </label>
+                    <input type="number" th:field="*{prixGame}"
+                           class="form-control"
+                           placeholder="Ex: 1200" step="any"/>
+                    <span th:if="${#fields.hasErrors('prixGame')}"
+                          th:errors="*{prixGame}"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label font-weight-bold">
+                        Genre :
+                    </label>
+
+                    <select name="genreId"
+                            class="form-control"
+                            th:if="${mode == 'edit'}">
+                        <option value="">-- Choisir un genre --</option>
+                        <option th:each="g : ${genres}"
+                                th:value="${g.idGenre}"
+                                th:text="${g.nomGenre}"
+                                th:selected="${game.genre != null and g.idGenre == game.genre.idGenre}">
+                        </option>
+                    </select>
+
+                    <select name="genreId"
+                            class="form-control"
+                            th:if="${mode == 'new'}">
+                        <option value="">-- Choisir un genre --</option>
+                        <option th:each="g : ${genres}"
+                                th:value="${g.idGenre}"
+                                th:text="${g.nomGenre}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success">
+                        <span th:if="${mode == 'new'}"> Ajouter</span>
+                        <span th:if="${mode == 'edit'}"> Enregistrer</span>
+                    </button>
+                    <a th:href="@{/ListeGames(page=${page},size=${size})}"
+                       class="btn btn-secondary ml-2">
+                         Annuler
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.5.1/jquery.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.3.1/js/bootstrap.min.js}"></script>
+</body>
+</html>
