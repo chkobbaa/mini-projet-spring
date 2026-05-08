@@ -1,6 +1,7 @@
 package com.rayen.games;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -14,6 +15,7 @@ import com.rayen.games.repos.AppRoleRepository;
 import com.rayen.games.repos.AppUserRepository;
 import com.rayen.games.repos.GenreRepository;
 import com.rayen.games.service.gamesService;
+import java.util.Date;
 
 @SpringBootApplication
 public class GamesApplication implements CommandLineRunner {
@@ -33,12 +35,18 @@ public class GamesApplication implements CommandLineRunner {
     @Autowired
     BCryptPasswordEncoder passwordEncoder;
 
+    @Value("${app.seed-data:false}")
+    private boolean seedData;
+
     public static void main(String[] args) {
         SpringApplication.run(GamesApplication.class, args);
     }
 
     @Override
     public void run(String... args) throws Exception {
+        if (!seedData) {
+            return;
+        }
 
         if (genreRepository.count() == 0) {
 
@@ -49,11 +57,11 @@ public class GamesApplication implements CommandLineRunner {
             Genre rpg = genreRepository.save(
                 new Genre(null, "RPG", "Jeu de RPG", null));
 
-            gameService.saveGame(new games(null, "God of War", 1200.0, action));
-            gameService.saveGame(new games(null, "Final Fantasy", 5000.0, rpg));
-            gameService.saveGame(new games(null, "Zelda", 3000.0, rpg));
-            gameService.saveGame(new games(null, "FIFA 24", 2500.0, sport));
-            gameService.saveGame(new games(null, "NBA 2K24", 1800.0, sport));
+            gameService.saveGame(new games(null, "God of War", 1200.0, new Date(), action));
+            gameService.saveGame(new games(null, "Final Fantasy", 5000.0, new Date(), rpg));
+            gameService.saveGame(new games(null, "Zelda", 3000.0, new Date(), rpg));
+            gameService.saveGame(new games(null, "FIFA 24", 2500.0, new Date(), sport));
+            gameService.saveGame(new games(null, "NBA 2K24", 1800.0, new Date(), sport));
         }
 
         if (appRoleRepository.count() == 0) {

@@ -5,9 +5,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -22,6 +23,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http.csrf(csrf -> csrf.disable())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .cors(cors -> cors.configurationSource(request -> {
                 var corsConfig = new org.springframework.web.cors.CorsConfiguration();
                 corsConfig.addAllowedOrigin("*");
@@ -30,36 +32,16 @@ public class SecurityConfig {
                 return corsConfig;
             }))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/all/**").hasAnyAuthority("ADMIN", "USER")
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/getbyid/**").hasAnyAuthority("ADMIN", "USER")
-                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/addgame/**").hasAnyAuthority("ADMIN")
-                .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/updategame/**").hasAuthority("ADMIN")
-                .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/delgame/**").hasAuthority("ADMIN")
-                .requestMatchers("/webjars/**", "/css/**", "/js/**", "/images/**").permitAll()
-                .requestMatchers("/login", "/login/**", "/api/**", "/genre/**").permitAll()
-                .requestMatchers("/403").permitAll()
-                .requestMatchers("/supprimerGame", "/modifierGame",
-                                 "/showCreate", "/saveGame").hasRole("ADMIN")
+                .requestMatchers("/api/login", "/api/register", "/api/verifyEmail/**").permitAll()
+                .requestMatchers("/api/all/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/getbyid/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/addgame/**").hasAnyAuthority("ROLE_ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/updategame/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/delgame/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("/api/**", "/genre/**").permitAll()
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form
-                .loginPage("/login")
-                .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/ListeGames", true)
-                .failureUrl("/login?error=true")
-                .permitAll()
-            )
-            .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout=true")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
-                .permitAll()
-            )
-            .exceptionHandling(ex -> ex
-                .accessDeniedPage("/403")
-            )
-            .addFilterBefore(new JWTAuthorizationFilter(), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new JWTAuthorizationFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

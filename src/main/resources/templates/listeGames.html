@@ -28,6 +28,7 @@
                 <thead class="thead-dark">
                     <tr>
                         <th>ID</th>
+                        <th>Image</th>
                         <th>Nom</th>
                         <th>Prix (DT)</th>
                         <th>Genre</th>
@@ -37,6 +38,16 @@
                 <tbody>
                     <tr th:each="i : ${games.content}">
                         <td th:text="${i.idGame}"></td>
+                        <td>
+                            <img th:if="${i.images != null and !i.images.isEmpty()}"
+                                 th:src="@{/api/image/load/{id}(id=${i.images[0].idImage})}"
+                                 alt="Image du game"
+                                 style="width: 90px; height: 90px; object-fit: cover; border-radius: 8px;">
+                            <span th:if="${i.images == null or i.images.isEmpty()}"
+                                  class="text-muted">
+                                Aucune image
+                            </span>
+                        </td>
                         <td th:text="${i.nomGame}"></td>
                         <td th:text="${i.prixGame}"></td>
                         <td th:text="${i.genre != null ? i.genre.nomGenre : 'Pas de Genre'}"></td>
@@ -52,7 +63,12 @@
                             </a>
                         </td>
                     </tr>
-                    <tr th:if="${games.content.empty}">
+                    <tr th:if="${games.content.empty}" sec:authorize="hasRole('ADMIN')">
+                        <td colspan="6" class="text-center text-muted">
+                            Aucun game trouvé.
+                        </td>
+                    </tr>
+                    <tr th:if="${games.content.empty}" sec:authorize="!hasRole('ADMIN')">
                         <td colspan="5" class="text-center text-muted">
                             Aucun game trouvé.
                         </td>

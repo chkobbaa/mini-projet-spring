@@ -6,4 +6,5 @@ import com.rayen.games.model.AppUser;
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     AppUser findByUsername(String username);
+    AppUser findByVerificationCode(String code);
 }

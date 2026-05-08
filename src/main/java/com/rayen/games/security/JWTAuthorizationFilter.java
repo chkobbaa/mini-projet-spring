@@ -14,6 +14,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import io.jsonwebtoken.Claims;
@@ -21,20 +22,11 @@ import io.jsonwebtoken.Jwts;
 
 public class JWTAuthorizationFilter extends OncePerRequestFilter {
 
+    private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-
-        // Cors support for angular
-        response.addHeader("Access-Control-Allow-Origin", "*");
-        response.addHeader("Access-Control-Allow-Methods", "GET,HEAD,OPTIONS,POST,PUT,DELETE");
-        response.addHeader("Access-Control-Allow-Headers", "Access-Control-Allow-Headers, Origin,Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers, Authorization");
-        response.addHeader("Access-Control-Expose-Headers", "Authorization, Access-Control-Allow-Origin, Access-Control-Allow-Credentials");
-
-        if (request.getMethod().equals("OPTIONS")) {
-            response.setStatus(HttpServletResponse.SC_OK);
-            return;
-        }
 
         String jwt = request.getHeader("Authorization");
 
@@ -53,7 +45,8 @@ public class JWTAuthorizationFilter extends OncePerRequestFilter {
                     .getBody();
 
             String username = claims.getSubject();
-            List<String> roles = claims.get("roles", List.class);
+            @SuppressWarnings("unchecked")
+            List<String> roles = (List<String>) claims.get("roles");
 
             Collection<GrantedAuthority> authorities = new ArrayList<>();
             for (String r : roles) {
@@ -65,8 +58,28 @@ public class JWTAuthorizationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
 
         } catch (Exception e) {
+            SecurityContextHolder.clearContext();
+
+            if (isPublicRequest(request)) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.getWriter().write("Invalid or expired token");
         }
+    }
+
+    private boolean isPublicRequest(HttpServletRequest request) {
+        String path = request.getServletPath();
+
+        return PATH_MATCHER.match("/api/login", path)
+                || PATH_MATCHER.match("/api/register", path)
+                || PATH_MATCHER.match("/api/verifyEmail/**", path)
+                || PATH_MATCHER.match("/api/image/**", path)
+                || PATH_MATCHER.match("/api/getImagesProd/**", path)
+                || PATH_MATCHER.match("/api/load/**", path)
+                || PATH_MATCHER.match("/api/all/**", path)
+                || PATH_MATCHER.match("/genre/**", path);
     }
 }

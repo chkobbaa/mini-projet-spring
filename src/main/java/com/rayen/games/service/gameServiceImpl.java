@@ -31,7 +31,12 @@ public class gameServiceImpl implements gamesService {
 
     @Override
     public games updateGame(games i) {
-        return gameRepository.save(i);
+        games existingGame = gameRepository.findById(i.getIdGame()).orElseThrow();
+        existingGame.setNomGame(i.getNomGame());
+        existingGame.setPrixGame(i.getPrixGame());
+        existingGame.setDateCreation(i.getDateCreation());
+        existingGame.setGenre(i.getGenre());
+        return gameRepository.save(existingGame);
     }
 
     @Override

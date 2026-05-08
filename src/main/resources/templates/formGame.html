@@ -24,7 +24,7 @@
 
         <div class="card-body">
 
-            <form th:action="@{/saveGame}" method="post"
+            <form th:action="@{/saveGame}" method="post" enctype="multipart/form-data"
                   th:object="${game}">
 
                 <input type="hidden" th:field="*{idGame}"/>
@@ -84,6 +84,30 @@
                                 th:text="${g.nomGenre}">
                         </option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label font-weight-bold">
+                        Images :
+                    </label>
+                    <input type="file" name="files" class="form-control-file"
+                           accept="image/*" multiple>
+                    <small class="form-text text-muted">
+                        Vous pouvez selectionner plusieurs images. Elles seront stockees dans la base de donnees.
+                    </small>
+                </div>
+
+                <div class="form-group"
+                     th:if="${mode == 'edit' and game.images != null and !game.images.isEmpty()}">
+                    <label class="control-label font-weight-bold">
+                        Images actuelles :
+                    </label>
+                    <div class="d-flex flex-wrap">
+                        <img th:each="img : ${game.images}"
+                             th:src="@{/api/image/load/{id}(id=${img.idImage})}"
+                             alt="Image du game"
+                             style="width: 90px; height: 90px; object-fit: cover; border-radius: 8px; margin-right: 10px; margin-bottom: 10px;">
+                    </div>
                 </div>
 
                 <div class="mt-4">

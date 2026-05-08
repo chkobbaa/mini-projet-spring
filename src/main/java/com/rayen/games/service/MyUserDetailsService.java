@@ -35,6 +35,6 @@ public class MyUserDetailsService implements UserDetailsService {
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getRoleName()))
                 .collect(Collectors.toList());
 
-        return new User(appUser.getUsername(), appUser.getPassword(), authorities);
+        return new User(appUser.getUsername(), appUser.getPassword(), appUser.getEnabled() != null ? appUser.getEnabled() : true, true, true, true, authorities);
     }
 }

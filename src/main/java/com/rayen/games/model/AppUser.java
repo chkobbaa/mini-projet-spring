@@ -21,6 +21,9 @@ public class AppUser {
 
     private String username;
     private String password;
+    private Boolean enabled;
+    private String verificationCode;
+    private String email;
 
     @ManyToMany(fetch = FetchType.EAGER)
     private List<AppRole> roles = new ArrayList<>();
@@ -43,4 +46,13 @@ public class AppUser {
 
     public List<AppRole> getRoles() { return roles; }
     public void setRoles(List<AppRole> roles) { this.roles = roles; }
+
+    public Boolean getEnabled() { return enabled; }
+    public void setEnabled(Boolean enabled) { this.enabled = enabled; }
+
+    public String getVerificationCode() { return verificationCode; }
+    public void setVerificationCode(String verificationCode) { this.verificationCode = verificationCode; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 }

@@ -1,6 +1,9 @@
 package com.rayen.games.controllers;
 
+import java.io.IOException;
+import java.util.Date;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -11,10 +14,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.rayen.games.model.Genre;
 import com.rayen.games.model.games;
 import com.rayen.games.repos.GenreRepository;
+import com.rayen.games.service.ImageService;
 import com.rayen.games.service.gamesService;
+
 import jakarta.validation.Valid;
 
 @Controller
@@ -25,6 +32,9 @@ public class GameController {
 
     @Autowired
     GenreRepository genreRepository;
+
+    @Autowired
+    ImageService imageService;
 
     @RequestMapping("/myView")
     public String afficherAccueil() {
@@ -64,7 +74,8 @@ public class GameController {
         ModelMap modelMap,
         @RequestParam(name = "genreId", required = false) Long genreId,
         @RequestParam(name = "page", defaultValue = "0") int page,
-        @RequestParam(name = "size", defaultValue = "5") int size) {
+        @RequestParam(name = "size", defaultValue = "5") int size,
+        @RequestParam(name = "files", required = false) MultipartFile[] files) throws IOException {
 
         if (genreId != null) {
             Genre genre = genreRepository.findById(genreId).orElse(null);
@@ -81,7 +92,27 @@ public class GameController {
         }
 
         boolean isNew = (game.getIdGame() == null);
-        gameService.saveGame(game);
+        if (isNew && game.getDateCreation() == null) {
+            game.setDateCreation(new Date());
+        }
+
+        if (!isNew) {
+            games existingGame = gameService.getGame(game.getIdGame());
+            if (game.getDateCreation() == null) {
+                game.setDateCreation(existingGame.getDateCreation());
+            }
+            game.setImagePath(existingGame.getImagePath());
+        }
+
+        games savedGame = gameService.saveGame(game);
+
+        if (files != null) {
+            for (MultipartFile file : files) {
+                if (file != null && !file.isEmpty()) {
+                    imageService.uplaodImageProd(file, savedGame.getIdGame());
+                }
+            }
+        }
 
         int currentPage;
         if (isNew) {

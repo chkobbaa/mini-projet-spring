@@ -1,6 +1,7 @@
 package com.rayen.games;
 
 import java.util.List;
+import java.util.Date;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,15 +26,13 @@ class GamesApplicationTests {
         genreRepository.save(new Genre(null, "RPG", "Jeu de RPG", null));
     }
 
-    // ✅ Créer des games avec genres
     @Test
     public void testCreateGame() {
-        Genre action = genreRepository.findById(1L).get();
-        games inst = new games(null, "God of War", 1200.0, action);
+        Genre action = genreRepository.findById(1L).orElse(new Genre());
+        games inst = new games(null, "God of War", 1200.0, new Date(), action);
         gameRepository.save(inst);
     }
 
-    // ✅ Recherche par nom exact
     @Test
     public void testFindByNomGame() {
         List<games> liste = gameRepository.findByNomGame("God of War");
@@ -41,7 +40,6 @@ class GamesApplicationTests {
             System.out.println(i);
     }
 
-    // ✅ Recherche par nom contient
     @Test
     public void testFindByNomGameContains() {
         List<games> liste = gameRepository.findByNomGameContains("tar");
@@ -49,7 +47,6 @@ class GamesApplicationTests {
             System.out.println(i);
     }
 
-    // ✅ Recherche par nom et prix
     @Test
     public void testFindByNomPrix() {
         List<games> liste = gameRepository.findByNomPrix("God of War", 1000.0);
@@ -80,7 +77,6 @@ class GamesApplicationTests {
             System.out.println(i);
     }
 
-    // ✅ Tri par nom et prix
     @Test
     public void testTrierGamesNomsPrix() {
         List<games> liste = gameRepository.trierGamesNomsPrix();
